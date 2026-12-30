@@ -1,0 +1,454 @@
+{
+  "slug": "gym-launch-pack",
+  "title": "Gym & Strength Launch Pack",
+  "description": "Built for independent strength gyms and training studios to replace intimidating forms with a welcoming Free Intro session, support nervous beginners during trial week, and grow sticky 12-month memberships.",
+  "version": 1,
+  "changes": null,
+  "definition": {
+    "items": [
+      {
+        "key": "gym_intro_pass_intake",
+        "kind": "form",
+        "name": "Free intro session and 7-day pass request",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "label": "Email address",
+              "required": true
+            },
+            {
+              "name": "primary_goal",
+              "type": "select",
+              "label": "What brings you in?",
+              "options": [
+                "Build strength and daily energy",
+                "Beginner foundations (brand new to lifting)",
+                "Small-group conditioning classes",
+                "1-on-1 personal training",
+                "Open gym for experienced lifters"
+              ],
+              "required": true
+            },
+            {
+              "name": "preferred_window",
+              "type": "select",
+              "label": "Best time of day to train",
+              "options": [
+                "Early morning (5am to 8am)",
+                "Midday (11am to 2pm)",
+                "Evening (5pm to 8pm)",
+                "Weekend intro"
+              ],
+              "required": true
+            },
+            {
+              "name": "notes",
+              "type": "textarea",
+              "label": "Anything helpful for a coach to know?",
+              "placeholder": "Training background, goals, or schedule questions (no pressure)."
+            }
+          ],
+          "submitText": "Claim free intro",
+          "description": "Captures goals and preferred training window so a coach welcomes them personally.",
+          "successMessage": "Awesome. A coach got your note and will reach out shortly to confirm your intro time and share parking and what-to-bring tips."
+        },
+        "widgetKey": "contact_quote"
+      },
+      {
+        "key": "gym_quick_pass_callback",
+        "kind": "form",
+        "name": "Ask a coach about beginner foundations",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "interest",
+              "type": "select",
+              "label": "What would you like to ask about?",
+              "options": [
+                "Free 20-min intro chat",
+                "7-day trial pass",
+                "Class schedule and memberships"
+              ]
+            }
+          ],
+          "submitText": "Have a coach reach out",
+          "description": "Low-pressure callback form for curious locals with schedule or beginner questions.",
+          "successMessage": "Got it. One of our coaches will reach out soon with straight answers."
+        },
+        "widgetKey": "home_callback"
+      },
+      {
+        "key": "gym_free_intro_session",
+        "kind": "booking_type",
+        "name": "Free 20-minute no-sweat intro and gym tour",
+        "content": {
+          "summary": "Meet a coach, tour the floor, talk through your goals and schedule, and pick the best starting path with zero pushy sales pitch.",
+          "durationMinutes": 20
+        },
+        "widgetKey": "services_estimate"
+      },
+      {
+        "key": "gym_memberships",
+        "kind": "pipeline",
+        "name": "Gym Intros and Members",
+        "content": {
+          "stages": [
+            {
+              "key": "new",
+              "name": "New Inquiry",
+              "rottenDays": 1,
+              "probability": 15
+            },
+            {
+              "key": "intro_booked",
+              "name": "Intro Booked",
+              "rottenDays": 3,
+              "probability": 40
+            },
+            {
+              "key": "trial_active",
+              "name": "Trial Active",
+              "rottenDays": 7,
+              "probability": 65
+            },
+            {
+              "key": "active_member",
+              "name": "Active Member",
+              "rottenDays": null,
+              "probability": 100
+            }
+          ],
+          "markers": {
+            "done": "active_member",
+            "quoted": "trial_active"
+          }
+        }
+      },
+      {
+        "key": "gym_trial_check_in",
+        "kind": "follow_up",
+        "name": "Trial week welcome and check-in",
+        "content": {
+          "steps": [
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>Pumped to have you check out {{businessName}}! So Day 1 feels easy: wear comfortable shoes, bring a water bottle, and plan to arrive 5 minutes early so a coach can say hello and show you around.</p><p>Reply here or call {{businessPhone}} if anything comes up.</p><p>See you soon,<br>{{businessName}}</p>",
+              "subject": "Welcome in — quick tips for your first visit at {{businessName}}",
+              "waitDays": 1
+            },
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>Checking in halfway through your trial week at {{businessName}} — how is your energy feeling so far? Happy to tweak a class time, scale any movement, or walk through simple membership options whenever you are ready.</p><p>Just reply here or call {{businessPhone}}.</p><p>{{businessName}}</p>",
+              "subject": "How did your first sessions feel?",
+              "waitDays": 3
+            }
+          ],
+          "description": "Encouraging Day 1 logistics note and Day 4 halfway check-in, stopping on reply."
+        }
+      },
+      {
+        "key": "gym_trial_starts_follow_up",
+        "kind": "stage_trigger",
+        "name": "Moving a prospect to Trial Active starts trial check-in",
+        "content": {
+          "stage": "trial_active",
+          "action": "start_follow_up",
+          "followUp": "gym_trial_check_in",
+          "pipeline": "gym_memberships"
+        }
+      },
+      {
+        "key": "gym_member_retention",
+        "kind": "task_book",
+        "name": "First-week welcome, 30-day milestone, and Bring-a-Friend loop",
+        "content": {
+          "steps": [
+            {
+              "key": "week_one_intro",
+              "who": "job_owner",
+              "why": "Knowing two friendly faces on the floor doubles long-term gym retention.",
+              "title": "Coach first-week check-in: introduce new member to 2 floor regulars",
+              "dueDays": 7
+            },
+            {
+              "key": "thirty_day_milestone",
+              "who": "job_owner",
+              "why": "Members feel proud at Day 30 and write authentic beginner-friendly reviews.",
+              "title": "Celebrate 30-day milestone and send direct Google review link",
+              "dueDays": 30
+            },
+            {
+              "key": "bring_a_friend",
+              "who": "installer",
+              "why": "Turns happy regulars into natural local word-of-mouth referrals.",
+              "title": "Invite member to Bring-a-Friend Saturday at 60 days",
+              "dueDays": 60
+            }
+          ],
+          "description": "Helps new members build friendships, earn reviews, and invite neighbors."
+        }
+      },
+      {
+        "key": "gym_member_starts_checklist",
+        "kind": "stage_trigger",
+        "name": "Moving a prospect to Active Member starts retention checklist",
+        "content": {
+          "stage": "active_member",
+          "action": "start_checklist",
+          "pipeline": "gym_memberships",
+          "checklist": "gym_member_retention"
+        }
+      },
+      {
+        "key": "weekly_posting_times",
+        "kind": "social_schedule",
+        "name": "Weekly posting times",
+        "content": {
+          "times": [
+            {
+              "day": 1,
+              "time": "07:00",
+              "networks": [
+                "instagram",
+                "facebook"
+              ]
+            },
+            {
+              "day": 3,
+              "time": "12:00",
+              "networks": [
+                "instagram",
+                "facebook"
+              ]
+            },
+            {
+              "day": 5,
+              "time": "09:00",
+              "networks": [
+                "instagram",
+                "facebook",
+                "linkedin"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "plays": [
+      {
+        "key": "enquiry",
+        "why": "Replaces intimidating checkout pages with a welcoming personal starting point.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "gym_intro_pass_intake",
+          "gym_quick_pass_callback"
+        ],
+        "title": "Local prospect requests a Free Intro or 7-Day Pass",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "job_opens",
+        "why": "Nothing sits buried in missed calls, texts, or a messy inbox.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "new"
+        },
+        "items": [
+          "gym_memberships"
+        ],
+        "title": "Every new request opens under New",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "book_slot",
+        "why": "Eliminates first-day gym nerves before they ever pick up a weight.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "gym_free_intro_session"
+        ],
+        "title": "Prospect books a 20-minute no-sweat intro session",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "mark_quoted",
+        "why": "Starts encouraging welcome notes before Monday-morning nerves talk them out of showing up.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "trial_active"
+        },
+        "items": [
+          "gym_trial_starts_follow_up"
+        ],
+        "title": "Kick off trial week and move prospect to Trial Active",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "auto_follow_up",
+        "why": "Keeps beginners showing up and stops the instant they reply to a coach.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "trial_active"
+        },
+        "items": [
+          "gym_trial_check_in"
+        ],
+        "title": "Day 1 welcome and Day 4 trial check-in send automatically",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "post_job_checklist",
+        "why": "Builds real community retention, reviews, and friend referrals.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "active_member"
+        },
+        "items": [
+          "gym_member_starts_checklist",
+          "gym_member_retention"
+        ],
+        "title": "Complete 7-day welcome, 30-day milestone, and Bring-a-Friend tasks",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "weekly_social",
+        "why": "Shows neighbors your coaches are approachable before they ever visit.",
+        "lane": "owner",
+        "when": {
+          "kind": "every",
+          "every": "week"
+        },
+        "items": [
+          "weekly_posting_times"
+        ],
+        "title": "Share beginner form cues and everyday member wins weekly",
+        "onByDefault": true,
+        "buyerMayChange": true
+      }
+    ],
+    "questions": [
+      {
+        "key": "shop_name",
+        "help": "Shown as the sender on your follow-up emails.",
+        "label": "What is your gym or training studio called?",
+        "target": {
+          "kind": "live",
+          "field": "businessName"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_phone",
+        "help": "Printed in your emails so customers can call instead of replying.",
+        "label": "Best phone number for intro sessions and member questions",
+        "target": {
+          "kind": "live",
+          "field": "businessPhone"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_street",
+        "help": "Emails to customers must show a postal address.",
+        "label": "Gym street address for directions and email footer",
+        "target": {
+          "kind": "live",
+          "field": "businessAddress"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_city",
+        "label": "City or neighborhood",
+        "target": {
+          "kind": "live",
+          "field": "businessCity"
+        }
+      },
+      {
+        "key": "shop_hours",
+        "help": "For example: Mon to Fri, 5:30 to 8; Sat, 7 to 1.",
+        "label": "Open gym and coached class hours",
+        "target": {
+          "kind": "live",
+          "field": "businessHours"
+        }
+      }
+    ],
+    "launchSteps": [
+      {
+        "key": "check_details",
+        "title": "Check your business name, phone, and mailing address",
+        "detail": "These appear on every customer follow-up email the pack sends."
+      },
+      {
+        "key": "sending_address",
+        "title": "Set up the email address your messages come from",
+        "detail": "Automatic follow-up emails stay paused until a sending address is verified.",
+        "doneWhen": {
+          "check": "sending_address"
+        }
+      },
+      {
+        "key": "try_quote_form",
+        "title": "Submit your own main request form once",
+        "detail": "Confirm the submission lands cleanly in Contacts and opens a new tracked job."
+      },
+      {
+        "key": "review_emails",
+        "title": "Read the follow-up emails and tune them to sound like you",
+        "detail": "Follow-ups arrive turned off so nothing goes out before you review them."
+      },
+      {
+        "key": "turn_on_follow_up",
+        "title": "Turn the automatic follow-up on",
+        "detail": "Once on, moving a job to the quoted stage starts the follow-up automatically.",
+        "doneWhen": {
+          "item": "gym_trial_check_in",
+          "check": "item_on"
+        }
+      }
+    ],
+    "leadBecomesJob": true,
+    "definitionVersion": 2
+  }
+}
